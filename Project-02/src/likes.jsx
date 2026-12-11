@@ -5,10 +5,23 @@ function Likes(){
     function increase() {
         setLikes((prev) => prev + 1);
     }
+    function decrease() {
+        setLikes((prev) => {
+            if(prev>0) {
+                return prev -1;
+            }
+            return 0;
+        });
+    }
     return (
-        <div onClick={increase}>
-            My Likes = {likes}
-        </div>
+        <>
+            <div>
+                My Likes = {likes}
+            </div>
+
+            <button onClick={increase}>+</button>
+            <button onClick={decrease}>-</button>
+        </>
     );
 }
 
