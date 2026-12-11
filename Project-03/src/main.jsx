@@ -4,7 +4,7 @@ import './index.css'
 import Friendlist from './Friendlist'
 
 createRoot(document.getElementById('root')).render(
-  <StrictMode>
+  <StrictMode>``
     <Friendlist />
   </StrictMode>,
 )
