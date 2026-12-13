@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>User Search</title>
+</head>
+<body>
+  <input id="search" type="search" placeholder="Search users">
+  <div id="users"></div>
+
+  <script>
+    async function main() {
+      const response = await fetch(
+        "https://prod-main-api-704464-00tre1p1erm.compute.instacloud-edge.com/api/v1/public/randomusers?page=1&limit=10"
+      );
+
+      if (!response.ok) {
+        throw new Error(`Request failed: ${response.status}`);
+      }
+
+      const payload = await response.json();
+      const users = payload?.data?.data ?? [];
+      const container = document.querySelector("#users");
+
+      function render(list) {
+        container.replaceChildren();
+
+        for (const user of list) {
+          const card = document.createElement("article");
+          const name = [user.name?.first, user.name?.last]
+            .filter(Boolean)
+            .join(" ") || `User ${user.id}`;
+
+          const image = document.createElement("img");
+          image.src = user.picture?.medium ?? "";
+          image.alt = name;
+          image.width = 100;
+
+          const heading = document.createElement("h2");
+          heading.textContent = name;
+
+          const details = document.createElement("p");
+          details.textContent = [user.email, user.nat]
+            .filter(Boolean)
+            .join(" · ");
+
+          card.append(image, heading, details);
+          container.append(card);
+        }
+      }
+
+      render(users);
+
+      document.querySelector("#search").addEventListener("input", (event) => {
+        const query = event.target.value.toLowerCase();
+
+        const filteredUsers = users.filter((user) => {
+          const name = `${user.name?.first ?? ""} ${user.name?.last ?? ""}`;
+          return `${name} ${user.email ?? ""} ${user.nat ?? ""}`
+            .toLowerCase()
+            .includes(query);
+        });
+
+        render(filteredUsers);
+      });
+    }
+
+    main().catch(console.error);
+  </script>
+</body>
+</html>

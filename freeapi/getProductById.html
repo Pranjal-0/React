@@ -1,0 +1,77 @@
+<button id="load-button">Show 2 products</button>
+<div id="products"></div>
+
+<script>
+  const container = document.querySelector("#products");
+  const button = document.querySelector("#load-button");
+
+  let products = [];
+  let nextIndex = 0;
+
+  async function loadProducts() {
+    button.disabled = true;
+    button.textContent = "Loading...";
+
+    try {
+      const response = await fetch(
+        "https://prod-main-api-704464-00tre1p1erm.compute.instacloud-edge.com/api/v1/public/randomproducts/30"
+      );
+
+      if (!response.ok) {
+        throw new Error(`Request failed: ${response.status}`);
+      }
+
+      const payload = await response.json();
+      products = payload?.data ?? [];
+
+      button.textContent = "Show 2 products";
+      showNextTwo();
+    } catch (error) {
+      console.error(error);
+      button.textContent = "Could not load products";
+    } finally {
+      button.disabled = false;
+    }
+  }
+
+  function showNextTwo() {
+    const nextProducts = products.slice(nextIndex, nextIndex + 2);
+
+    for (const product of nextProducts) {
+      const card = document.createElement("article");
+      const title = document.createElement("h2");
+      const description = document.createElement("p");
+
+      title.textContent = product.title ?? "Untitled product";
+      description.textContent = product.description ?? "";
+
+      card.append(title, description);
+
+      // Change "image" if your API uses a different image field name.
+      if (product.image) {
+        const image = document.createElement("img");
+        image.src = product.image;
+        image.alt = product.title ?? "Product image";
+        image.width = 150;
+        card.prepend(image);
+      }
+
+      container.append(card);
+    }
+
+    nextIndex += nextProducts.length;
+
+    if (nextIndex >= products.length) {
+      button.textContent = "No more products";
+      button.disabled = true;
+    }
+  }
+
+  button.addEventListener("click", () => {
+    if (products.length === 0) {
+      loadProducts();
+    } else {
+      showNextTwo();
+    }
+  });
+</script>
